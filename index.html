@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | The Optimization Protocol V2.0 (B1)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700&family=Caveat:wght@600&family=Space+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #060810;
+            --bg-panel: #0d1120;
+            --bg-card: rgba(14, 18, 32, 0.75);
+            --bg-card-solid: #0e1220;
+            --brand-neon: #06d6f4;
+            --brand-glow: rgba(6, 214, 244, 0.35);
+            --brand-deep: #0891b2;
+            --accent-terra: #fb7185;
+            --accent-glow: rgba(251, 113, 133, 0.3);
+            --text-main: #f0f4f8;
+            --text-muted: #7a8ba8;
+            --border-soft: rgba(255, 255, 255, 0.07);
+            --border-neon: rgba(6, 214, 244, 0.15);
+            --glass: rgba(14, 18, 32, 0.6);
+            --font-ui: 'Inter', sans-serif;
+            --font-display: 'Playfair Display', serif;
+            --font-hand: 'Caveat', cursive;
+            --font-mono: 'Space Mono', monospace;
+            --font-hud: 'Orbitron', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: var(--font-ui); 
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.8s ease, color 0.8s ease;
+        }
+
+        /* GRID BACKGROUND */
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(6,214,244,0.03) 59px, rgba(6,214,244,0.03) 60px),
+                repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(6,214,244,0.03) 59px, rgba(6,214,244,0.03) 60px),
+                radial-gradient(ellipse at 20% 0%, rgba(6,214,244,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(251,113,133,0.05) 0%, transparent 50%);
+        }
+
+        /* PARTICLE CANVAS */
+        #particle-canvas {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        }
+
+        /* IMMERSIVE SHIFT */
+        body.immersive-shift { background-color: #1a0812; }
+        body.immersive-shift::before {
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(251,113,133,0.03) 59px, rgba(251,113,133,0.03) 60px),
+                repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(251,113,133,0.03) 59px, rgba(251,113,133,0.03) 60px),
+                radial-gradient(ellipse at 50% 50%, rgba(251,113,133,0.1) 0%, transparent 60%);
+        }
+        body.immersive-shift .glass-card { border-color: rgba(251,113,133,0.15); }
+
+        h1, h2, h3, .font-display { font-family: var(--font-display); }
+        .font-typewriter { font-family: var(--font-mono); }
+        .font-hand { font-family: var(--font-hand); }
+        .font-hud { font-family: var(--font-hud); }
+        .brand-text { color: var(--brand-neon); }
+
+        /* --- HUD TOP --- */
+        #hud-top {
+            position: fixed; top: 0; left: 0; right: 0; padding: 12px 30px;
+            background: rgba(6, 8, 16, 0.8);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-neon);
+            z-index: 1000;
+            box-shadow: 0 4px 40px rgba(0,0,0,0.5), 0 1px 0 rgba(6,214,244,0.1);
+            transition: background-color 0.8s, border-color 0.8s;
+        }
+        body.immersive-shift #hud-top { background: rgba(26,8,18,0.9); border-color: rgba(251,113,133,0.2); }
+        
+        .hud-bar-container { width: 120px; height: 5px; background: rgba(255,255,255,0.06); overflow: hidden; border-radius: 10px; }
+        .hud-bar-fill { height: 100%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px; box-shadow: 0 0 12px currentColor; }
+
+        /* --- GLASS CARDS --- */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px; padding: 2.5rem;
+            border: 1px solid var(--border-neon);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+            position: relative; transition: all 0.4s ease;
+        }
+        .glass-card::before {
+            content: ''; position: absolute; inset: 0; border-radius: 20px;
+            background: linear-gradient(135deg, rgba(6,214,244,0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .glass-card:hover { border-color: rgba(6,214,244,0.25); box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 30px rgba(6,214,244,0.05); }
+
+        /* --- BUTTONS --- */
+        .btn-neon {
+            background: rgba(6,214,244,0.08); color: var(--brand-neon); border-radius: 12px;
+            font-family: var(--font-ui); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+            transition: all 0.3s ease; border: 1px solid rgba(6,214,244,0.4); cursor: pointer;
+            box-shadow: 0 0 20px rgba(6,214,244,0.08), inset 0 0 20px rgba(6,214,244,0.03);
+            position: relative; overflow: hidden;
+        }
+        .btn-neon::after {
+            content: ''; position: absolute; inset: -1px; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(6,214,244,0.2), transparent, rgba(6,214,244,0.1));
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+        .btn-neon:hover { transform: translateY(-3px); background: var(--brand-neon); color: #000; box-shadow: 0 0 40px var(--brand-glow), 0 10px 30px rgba(0,0,0,0.3); }
+        .btn-neon:hover::after { opacity: 1; }
+        .btn-neon:active { transform: scale(0.97); }
+
+        .btn-terra { 
+            background: rgba(251,113,133,0.08); border: 1px solid rgba(251,113,133,0.4); color: var(--accent-terra); border-radius: 12px;
+            font-family: var(--font-ui); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+            transition: all 0.3s ease; cursor: pointer;
+        }
+        .btn-terra:hover { background: var(--accent-terra); color: #000; box-shadow: 0 0 30px var(--accent-glow); }
+
+        /* --- CONTENT ARENA --- */
+        #mission-arena { height: 100vh; padding-bottom: 100px; padding-top: 70px; overflow-y: auto; }
+
+        /* --- SLIDER --- */
+        input[type=range].horror-slider { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range].horror-slider:focus { outline: none; }
+        input[type=range].horror-slider::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: rgba(255,255,255,0.08); border-radius: 8px; }
+        input[type=range].horror-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%; background: var(--brand-neon); cursor: pointer; margin-top: -9px; box-shadow: 0 0 20px var(--brand-glow); transition: transform 0.2s; }
+
+        /* --- DRAG & DROP (Kanban) --- */
+        .drag-word { padding: 14px 26px; background: var(--bg-card-solid); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-ui); font-size: 1rem; font-weight: 600; cursor: grab; box-shadow: 0 4px 20px rgba(0,0,0,0.5); transition: all 0.25s; border-radius: 10px; user-select: none; border: 1px solid var(--border-soft); }
+        .drag-word:hover { transform: translateY(-3px); border-color: var(--brand-neon); color: var(--brand-neon); box-shadow: 0 8px 25px rgba(0,0,0,0.5), 0 0 15px rgba(6,214,244,0.1); }
+        .drag-word.dragging { opacity: 0.5; cursor: grabbing; }
+        .drop-zone { background: rgba(6,8,16,0.5); border: 2px dashed rgba(255,255,255,0.1); border-radius: 14px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 160px; transition: all 0.3s; }
+        .drop-zone.drag-over { background: rgba(6,214,244,0.08); border-color: var(--brand-neon); border-style: solid; }
+        .drop-area { min-height: 60px; background: rgba(0,0,0,0.4); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-top: 1rem; }
+
+        /* --- TOGGLE LEVER --- */
+        .tuner-track { width: 80px; height: 40px; background: rgba(0,0,0,0.6); border-radius: 20px; position: relative; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); transition: all 0.3s; box-shadow: inset 0 3px 6px rgba(0,0,0,0.6); }
+        .tuner-knob { width: 32px; height: 32px; background: var(--text-muted); border-radius: 50%; position: absolute; top: 3px; left: 4px; transition: transform 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+        .tuner-track.active { background: var(--brand-neon); border-color: var(--brand-neon); box-shadow: 0 0 20px var(--brand-glow); }
+        .tuner-track.active .tuner-knob { transform: translateX(40px); background: #000; box-shadow: 0 0 12px var(--brand-glow); }
+
+        /* --- VOCAB MATCH --- */
+        .logic-node { background: var(--bg-card-solid); border: 1px solid var(--border-soft); color: var(--text-main); padding: 1rem 1.5rem; font-family: var(--font-ui); font-weight: 600; font-size: 1.1rem; cursor: pointer; transition: all 0.25s; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border-radius: 12px; text-align: center; }
+        .logic-node:hover:not(.matched) { border-color: var(--brand-neon); color: var(--brand-neon); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.4), 0 0 15px rgba(6,214,244,0.08); }
+        .logic-node.active { border-color: var(--brand-neon); background: rgba(6,214,244,0.1); color: var(--brand-neon); }
+        .logic-node.matched { background: rgba(0,0,0,0.3); color: #444; pointer-events: none; border-color: transparent; box-shadow: none; }
+
+        /* --- DECODER V2 (Sentence Builder) --- */
+        .dec-bank { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 2rem; }
+        .dec-chip {
+            background: var(--bg-card-solid); border: 2px solid rgba(6,214,244,0.25);
+            color: var(--brand-neon); padding: 16px 28px; border-radius: 14px;
+            font-family: var(--font-ui); font-size: 1.15rem; font-weight: 700;
+            cursor: pointer; transition: all 0.3s; user-select: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(6,214,244,0.1);
+        }
+        .dec-chip:hover { transform: translateY(-4px) scale(1.05); border-color: var(--brand-neon); box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 20px rgba(6,214,244,0.15); }
+        .dec-chip.placed { opacity: 0.2; pointer-events: none; transform: scale(0.9); }
+        .dec-slot-zone {
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+            min-height: 80px; padding: 20px;
+            background: rgba(0,0,0,0.4); border-radius: 16px;
+            border: 2px dashed rgba(6,214,244,0.15);
+            transition: all 0.3s;
+        }
+        .dec-slot-zone.has-items { border-style: solid; border-color: rgba(6,214,244,0.2); }
+        .dec-placed-chip {
+            background: linear-gradient(135deg, rgba(6,214,244,0.15), rgba(6,214,244,0.05));
+            border: 1px solid rgba(6,214,244,0.4); color: var(--text-main);
+            padding: 14px 24px; border-radius: 12px; font-family: var(--font-ui);
+            font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            animation: chipIn 0.3s ease;
+        }
+        .dec-placed-chip:hover { background: rgba(251,113,133,0.1); border-color: var(--accent-terra); }
+        @keyframes chipIn { from { opacity: 0; transform: translateY(-10px) scale(0.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .dec-success .dec-slot-zone { border-color: #10b981; box-shadow: 0 0 30px rgba(16,185,129,0.2); }
+        .dec-success .dec-placed-chip { border-color: #10b981; color: #10b981; background: rgba(16,185,129,0.1); }
+
+        /* --- ROULETTE V2 --- */
+        .roulette-ring {
+            width: 340px; height: 340px; margin: 0 auto; border-radius: 50%;
+            border: 3px solid rgba(6,214,244,0.3); position: relative;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle, var(--bg-card-solid) 0%, var(--bg-base) 100%);
+            box-shadow: 0 0 40px rgba(6,214,244,0.1), inset 0 0 60px rgba(0,0,0,0.5);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .roulette-ring.spinning { border-color: var(--brand-neon); box-shadow: 0 0 60px var(--brand-glow), inset 0 0 40px rgba(6,214,244,0.05); }
+        .roulette-ring::before {
+            content: ''; position: absolute; inset: -12px; border-radius: 50%;
+            border: 1px solid rgba(6,214,244,0.1);
+        }
+        .roulette-ring::after {
+            content: ''; position: absolute; inset: 8px; border-radius: 50%;
+            border: 1px solid rgba(6,214,244,0.08);
+        }
+        .roulette-text {
+            font-family: var(--font-display); font-size: 1.6rem; font-weight: 700;
+            color: var(--text-main); text-align: center; padding: 2.5rem;
+            transition: opacity 0.15s, transform 0.15s;
+            line-height: 1.4; position: relative; z-index: 2;
+        }
+        .roulette-text.blur { filter: blur(6px); opacity: 0.4; transform: scale(0.92); }
+        .roulette-icon {
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 40px; background: var(--brand-neon); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px var(--brand-glow); z-index: 10;
+            font-size: 1rem; color: #000;
+        }
+
+        /* --- BUG FIXER V2 --- */
+        .bugfix-word {
+            display: inline; cursor: default; transition: all 0.3s; padding: 2px 0;
+        }
+        .bugfix-word.clickable {
+            cursor: pointer; color: var(--accent-terra);
+            border-bottom: 2px dashed var(--accent-terra);
+            text-decoration: line-through; text-decoration-color: rgba(251,113,133,0.4);
+        }
+        .bugfix-word.clickable:hover { background: rgba(251,113,133,0.15); border-radius: 4px; padding: 2px 4px; }
+        .bugfix-word.fixed {
+            color: var(--brand-neon); border-bottom: 2px solid var(--brand-neon);
+            text-decoration: none; font-weight: 700; padding: 0 4px;
+            animation: chipIn 0.4s ease;
+        }
+
+        /* --- CROSSROADS --- */
+        .syg-statement-box { background: rgba(6,214,244,0.04); padding: 40px; border-radius: 20px; font-size: 2rem; font-weight: 700; box-shadow: inset 0 0 40px rgba(0,0,0,0.4); text-align: center; border: 1px dashed rgba(6,214,244,0.2); min-height: 160px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); }
+        .syg-btn { background: var(--bg-card-solid); border: 1px solid var(--border-soft); color: var(--text-main); border-radius: 16px; padding: 24px 32px; font-family: var(--font-ui); font-weight: 600; font-size: 1.1rem; cursor: pointer; transition: 0.3s; flex: 1; min-width: 250px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        .syg-btn:hover { border-color: var(--brand-neon); transform: translateY(-4px); color: var(--brand-neon); box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(6,214,244,0.08); }
+
+        /* --- STARTER CONTENT --- */
+        .starter-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; opacity: 0; margin-top: 0; }
+        .starter-content.open { max-height: 500px; opacity: 1; margin-top: 1.5rem; }
+
+        /* --- NAV CONSOLE --- */
+        #nav-console {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 80px;
+            background: rgba(6,8,16,0.85);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-neon);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 30px;
+            z-index: 5000;
+            box-shadow: 0 -5px 40px rgba(0,0,0,0.5), 0 -1px 0 rgba(6,214,244,0.1);
+            transition: background-color 0.8s, border-color 0.8s;
+        }
+        body.immersive-shift #nav-console { background: rgba(26,8,18,0.9); border-color: rgba(251,113,133,0.15); }
+        .nav-next-btn {
+            background: linear-gradient(135deg, var(--brand-neon), var(--brand-deep));
+            color: #000; border: none; border-radius: 12px; padding: 10px 28px;
+            font-family: var(--font-ui); font-weight: 800; font-size: 0.8rem;
+            text-transform: uppercase; letter-spacing: 0.15em; cursor: pointer;
+            transition: all 0.3s; box-shadow: 0 4px 20px var(--brand-glow);
+        }
+        .nav-next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--brand-glow); }
+
+        /* --- DRAWERS --- */
+        .drawer { background: var(--bg-panel); color: var(--text-main); border-left: 1px solid var(--border-neon); transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); z-index: 5100; box-shadow: -10px 0 40px rgba(0,0,0,0.6); }
+        .drawer.active { transform: translateX(0); }
+
+        /* --- ANIMATIONS --- */
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        .fade-out { animation: fadeOut 0.3s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateY(15px); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(3px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-5px, 0, 0); } 40%, 60% { transform: translate3d(5px, 0, 0); } }
+        @keyframes pulseNeon { 0%, 100% { box-shadow: 0 0 15px var(--brand-glow); } 50% { box-shadow: 0 0 35px var(--brand-glow), 0 0 60px rgba(6,214,244,0.1); } }
+        @keyframes scanLine { from { top: -5%; } to { top: 105%; } }
+        .animate-shake { animation: shake 0.5s ease; }
+
+        /* --- CONFETTI --- */
+        .confetti-piece {
+            position: fixed; width: 8px; height: 8px; z-index: 9999;
+            animation: confettiFall 1.5s ease forwards; pointer-events: none;
+        }
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translateY(400px) rotate(720deg) scale(0.3); }
+        }
+
+        /* --- TOAST V2 --- */
+        .toast-v2 {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: var(--bg-card-solid); backdrop-filter: blur(20px);
+            border: 1px solid var(--border-neon); color: var(--text-main);
+            padding: 14px 28px; border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 20px rgba(6,214,244,0.08);
+            z-index: 9000; font-weight: 600; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 12px;
+            animation: toastIn 0.4s ease forwards;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(30px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(6,214,244,0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* --- COVER SCAN EFFECT --- */
+        .scan-overlay {
+            position: absolute; inset: 0; pointer-events: none; overflow: hidden; opacity: 0.3;
+        }
+        .scan-overlay::after {
+            content: ''; position: absolute; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--brand-neon), transparent);
+            animation: scanLine 4s linear infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden text-base">
+
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- HUD TOP -->
+    <div id="hud-top" class="hidden justify-between items-center w-full">
+        <div class="flex items-center gap-8">
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest font-hud">Logic</span>
+                <div class="hud-bar-container"><div id="hp-bar" class="hud-bar-fill bg-[var(--brand-neon)]" style="width: 100%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest font-hud">Data</span>
+                <div class="hud-bar-container"><div id="xp-bar" class="hud-bar-fill bg-[var(--accent-terra)]" style="width: 0%;"></div></div>
+            </div>
+        </div>
+        <div class="text-right flex items-center gap-4">
+            <button onclick="toggleTeacherHUD()" class="px-4 py-1.5 bg-[var(--bg-card-solid)] border border-[var(--border-neon)] rounded-lg text-[10px] uppercase tracking-widest text-[var(--brand-neon)] hover:bg-[var(--brand-neon)] hover:text-black transition-all font-bold font-hud shadow-sm"><i class="fas fa-network-wired mr-2"></i>Director</button>
+            <div>
+                <p class="font-hud text-lg font-black text-[var(--text-main)] tracking-widest leading-none uppercase">WOLF LABS</p>
+                <p class="text-[8px] font-bold text-[var(--brand-neon)] tracking-[0.3em] uppercase mt-0.5 font-hud">Level B1 · Performance</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- COVER PAGE -->
+    <main id="dashboard" class="flex flex-col items-center relative px-8 pt-16 pb-48 z-10 w-full h-screen overflow-y-auto">
+        <button onclick="toggleFullscreen()" class="absolute top-6 right-8 text-[var(--brand-neon)] hover:text-white text-xl z-50 transition-all hover:scale-110" title="Fullscreen">
+            <i class="fas fa-expand"></i>
+        </button>
+
+        <div class="max-w-4xl w-full flex flex-col items-center text-center space-y-6 animate-in fade-in my-auto pb-10 relative">
+            <div class="scan-overlay"></div>
+            
+            <div class="w-36 h-36 rounded-full flex items-center justify-center mb-4 border border-[var(--brand-neon)] text-[var(--brand-neon)] relative" style="background: radial-gradient(circle at 40% 40%, rgba(6,214,244,0.1), var(--bg-base)); box-shadow: 0 0 50px rgba(6,214,244,0.15), inset 0 0 30px rgba(6,214,244,0.05);">
+                <i class="fas fa-bolt text-5xl relative z-10" style="filter: drop-shadow(0 0 15px rgba(6,214,244,0.6));"></i>
+                <div class="absolute inset-0 rounded-full" style="animation: pulseNeon 3s ease infinite;"></div>
+            </div>
+
+            <div class="space-y-4">
+                <p class="text-[var(--brand-neon)] font-bold text-xs tracking-[0.3em] uppercase font-hud bg-[var(--brand-neon)]/10 px-5 py-2 rounded-full inline-block border border-[var(--brand-neon)]/20">Consultant Briefing</p>
+                <h1 class="text-5xl md:text-7xl font-black text-[var(--text-main)] leading-tight tracking-tight font-display uppercase" style="text-shadow: 0 0 40px rgba(6,214,244,0.15);">The Optimization<br><span class="brand-text italic">Protocol</span></h1>
+                <p class="text-lg text-[var(--text-muted)] mt-6 max-w-2xl mx-auto font-ui leading-relaxed">The football club hired you to analyze the mindset of their top striker. Is his elite performance the result of pure logic, or is it destiny?</p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-3 mt-8 font-ui text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                <span class="px-4 py-2 bg-[var(--bg-card-solid)] border border-[var(--border-soft)] rounded-full shadow-sm"><i class="fas fa-brain mr-2 text-[var(--brand-neon)]"></i>Psychological File</span>
+                <span class="px-4 py-2 bg-[var(--brand-neon)]/10 text-[var(--brand-neon)] border border-[var(--brand-neon)]/30 rounded-full">Present Perfect Continuous</span>
+                <span class="px-4 py-2 bg-[var(--accent-terra)]/10 text-[var(--accent-terra)] border border-[var(--accent-terra)]/30 rounded-full">Past Simple</span>
+            </div>
+
+            <button onclick="startMission()" class="mt-12 btn-neon px-14 py-4 text-base tracking-widest rounded-full font-bold">
+                Access Laboratory <i class="fas fa-fingerprint ml-2"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- MISSION ARENA -->
+    <main id="mission-arena" class="hidden flex-grow flex-col overflow-hidden relative mt-16">
+        <div id="mission-content" class="flex-grow overflow-y-auto px-4 py-8 flex flex-col items-center w-full"></div>
+    </main>
+
+    <!-- NAV CONSOLE -->
+    <footer id="nav-console" class="hidden">
+        <div class="flex items-center w-1/4">
+            <button onclick="goHome()" class="text-[var(--text-muted)] hover:text-[var(--brand-neon)] transition-colors p-2" title="Exit"><i class="fas fa-door-open text-xl"></i></button>
+        </div>
+        <div class="flex items-center gap-6 justify-center w-1/2">
+            <button onclick="prevStep()" class="text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors p-2"><i class="fas fa-chevron-left text-lg"></i></button>
+            <span id="console-counter" class="text-[10px] font-bold text-[var(--brand-neon)] tracking-[0.3em] uppercase font-hud">SLIDE 01/25</span>
+            <button onclick="nextStep()" class="nav-next-btn"><i class="fas fa-chevron-right mr-2"></i>Next</button>
+        </div>
+        <div class="flex items-center justify-end gap-4 w-1/4">
+            <button onclick="toggleWhiteboard()" class="text-[var(--text-muted)] hover:text-[var(--brand-neon)] transition-colors p-2" title="Notepad"><i class="fas fa-edit text-lg"></i></button>
+            <button onclick="toggleLessonNavigator()" class="text-[var(--text-muted)] hover:text-[var(--brand-neon)] transition-colors p-2" title="Outline"><i class="fas fa-list-ul text-lg"></i></button>
+        </div>
+    </footer>
+
+    <!-- DRAWERS -->
+    <aside id="whiteboard" class="fixed right-0 top-0 h-screen w-[400px] drawer flex flex-col pt-16 z-[5100]">
+        <div class="p-6 border-b border-[var(--border-neon)] flex justify-between items-center bg-[var(--bg-card-solid)]">
+            <h2 class="font-display text-xl font-bold text-[var(--brand-neon)]"><i class="fas fa-edit mr-2"></i> Clinical Notes</h2>
+            <button onclick="toggleWhiteboard()" class="text-[var(--text-muted)] hover:text-[var(--text-main)]"><i class="fas fa-times"></i></button>
+        </div>
+        <textarea id="wb-text" class="flex-grow bg-[var(--bg-panel)] text-[var(--brand-neon)] p-8 resize-none focus:outline-none font-typewriter text-sm leading-relaxed" placeholder="> Record subject observations here..."></textarea>
+    </aside>
+
+    <aside id="lesson-navigator" class="fixed right-0 top-0 h-screen w-[320px] drawer flex flex-col pt-16 z-[5100]">
+        <div class="p-6 border-b border-[var(--border-neon)] flex justify-between items-center bg-[var(--bg-card-solid)]">
+            <h2 class="font-display text-xl font-bold text-[var(--text-main)]">File System</h2>
+            <button onclick="toggleLessonNavigator()" class="text-[var(--text-muted)] hover:text-[var(--text-main)]"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="nav-steps-list" class="flex-grow overflow-y-auto p-4 space-y-2 bg-[var(--bg-panel)]"></div>
+    </aside>
+
+    <aside id="teacher-hud" class="fixed right-0 top-0 h-screen w-[350px] drawer flex flex-col pt-16 z-[5100]">
+        <div class="p-6 border-b border-[var(--border-neon)] flex justify-between items-center bg-[var(--bg-card-solid)]">
+            <h2 class="font-display text-xl font-bold text-[var(--brand-neon)]"><i class="fas fa-network-wired mr-2"></i> Director Mode</h2>
+            <button onclick="toggleTeacherHUD()"><i class="fas fa-times text-[var(--text-muted)] hover:text-[var(--text-main)]"></i></button>
+        </div>
+        <div class="flex-grow overflow-y-auto p-6 space-y-6 bg-[var(--bg-panel)]">
+            <div class="glass-card p-5">
+                <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-2 font-hud">Assignment Goal</p>
+                <p class="text-sm text-[var(--text-muted)] leading-relaxed font-ui">Level B1. The student assumes the role of a Performance Consultant. They must discuss routines and past events using Present Perfect Continuous (have been doing) and Past Simple (did), differentiating For and Since.</p>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mb-3 font-ui">Send Praise</p>
+                <div class="space-y-3">
+                    <button onclick="triggerPraise('LOGICAL MIND', 'Perfect Grammar Logic.')" class="w-full py-3 bg-[var(--bg-card-solid)] text-[var(--brand-neon)] border border-[var(--brand-neon)]/50 rounded-lg font-bold text-xs hover:bg-[var(--brand-neon)] hover:text-black transition-all uppercase tracking-widest font-ui">SEND: PURE LOGIC</button>
+                    <button onclick="triggerPraise('DESTINED FOR GREATNESS', 'Great philosophical argument.')" class="w-full py-3 bg-[var(--accent-terra)] text-black border border-transparent rounded-lg font-bold text-xs hover:brightness-110 transition-all uppercase tracking-widest font-ui">SEND: FATE</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- PRAISE OVERLAY -->
+    <div id="praise-overlay" class="fixed inset-0 z-[6000] flex items-center justify-center bg-[var(--bg-base)]/90 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+        <div id="praise-card" class="glass-card p-16 text-center transform scale-50 transition-transform duration-500 border-[var(--brand-neon)] max-w-xl w-full" style="box-shadow: 0 0 60px rgba(6,214,244,0.2);">
+            <i id="praise-icon" class="fas fa-star text-6xl text-[var(--brand-neon)] mb-6"></i>
+            <h2 id="praise-main" class="font-display text-4xl md:text-5xl font-black tracking-widest uppercase mb-4 text-[var(--text-main)]"></h2>
+            <p id="praise-sub" class="text-sm font-bold text-[var(--brand-neon)] tracking-widest uppercase font-hud"></p>
+        </div>
+    </div>
+
+<script>
+// === GLOBAL UTILS ===
+function shuffleArray(a){let c=a.length;while(c!==0){let r=Math.floor(Math.random()*c);c--;[a[c],a[r]]=[a[r],a[c]];}return a;}
+
+let state = { hp: 100, xp: 0, current: 0 };
+const esc = (s) => s ? s.replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, "\\n").replace(/\r/g, "\\r") : "";
+let userName = "Consultant";
+
+// === PARTICLE ENGINE ===
+(function(){
+    const c = document.getElementById('particle-canvas');
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    let particles = [];
+    function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    for(let i=0;i<60;i++){
+        particles.push({
+            x: Math.random()*c.width, y: Math.random()*c.height,
+            vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3,
+            r: Math.random()*1.5+0.5, o: Math.random()*0.4+0.1
+        });
+    }
+    function draw(){
+        ctx.clearRect(0,0,c.width,c.height);
+        particles.forEach(p => {
+            ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+            ctx.fillStyle = `rgba(6,214,244,${p.o})`; ctx.fill();
+            p.x += p.vx; p.y += p.vy;
+            if(p.x<0) p.x=c.width; if(p.x>c.width) p.x=0;
+            if(p.y<0) p.y=c.height; if(p.y>c.height) p.y=0;
+        });
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// === TOAST V2 ===
+function showToast(msg, type = 'success') {
+    const t = document.createElement('div');
+    const col = type === 'success' ? 'var(--brand-neon)' : 'var(--accent-terra)';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+    t.className = 'toast-v2';
+    t.style.borderColor = col;
+    t.innerHTML = `<i class="fas ${icon}" style="color:${col};font-size:1.1rem;"></i> ${msg}`;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(20px)'; setTimeout(()=>t.remove(),300); }, 2500);
+}
+
+// === CONFETTI ===
+function confetti(x, y) {
+    const colors = ['#06d6f4','#fb7185','#10b981','#fbbf24','#a78bfa'];
+    for(let i=0;i<20;i++){
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (x||window.innerWidth/2) + (Math.random()-0.5)*100 + 'px';
+        p.style.top = (y||window.innerHeight/2) + 'px';
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+        p.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+        p.style.width = Math.random()*8+4+'px';
+        p.style.height = Math.random()*8+4+'px';
+        p.style.animationDuration = (1+Math.random()*1)+'s';
+        p.style.animationDelay = Math.random()*0.3+'s';
+        document.body.appendChild(p);
+        setTimeout(()=>p.remove(), 2500);
+    }
+}
+
+// === FOLLOW-UP HTML ===
+const followUpHtml = (q, s) => q ? `
+    <div class="mt-8 glass-card p-6 border-l-4 border-[var(--brand-neon)] text-left w-full max-w-3xl animate-in fade-in mx-auto" style="border-radius:0 20px 20px 0;">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-2 font-hud"><i class="fas fa-microphone-alt mr-2"></i> Voice Protocol</p>
+        <p class="text-xl font-bold text-[var(--text-main)] mb-3 font-ui">${q}</p>
+        ${s ? `<p class="text-base text-black font-bold bg-[var(--brand-neon)] px-4 py-2 rounded-lg inline-block font-mono shadow-sm">Start: "${s}"</p>` : ''}
+    </div>
+` : '';
+
+// === LESSON TYPES ===
+const TYPES = { COVER:"Intro",ID:"Login",WARMUP:"Trivia",STORY:"Read",VOCAB:"Terms",GRAMMAR:"Rule",DRILL:"QA",BUILDER:"Draft",MATCH:"Logic",READER:"Text",SPEAKING:"Voice",WRAP:"End",TUNER:"Patch",CUSTOM:"Event" };
+function step(type, title, html, bgClass="") { return { type, title, html, bgClass }; }
+
+function updateHUD() {
+    const h=document.getElementById('hp-bar'); if(h) h.style.width=Math.max(0,state.hp)+'%';
+    const x=document.getElementById('xp-bar'); if(x) x.style.width=Math.min(100,(state.xp/100)*100)+'%';
+}
+
+// ============================
+// === TEMPLATE BUILDERS ===
+// ============================
+
+const bGuide = (title, points) => step(TYPES.COVER, title, `
+    <div class="max-w-3xl mx-auto space-y-8 animate-in fade-in py-10">
+        <div class="glass-card border-t-2 border-[var(--brand-neon)]">
+            <p class="text-[var(--brand-neon)] font-bold uppercase tracking-[0.25em] text-xs mb-6 font-hud text-center">
+                <i class="fas fa-clipboard-list text-lg mb-2 block"></i> Executive Briefing
+            </p>
+            <h2 class="font-display text-4xl md:text-5xl font-bold text-[var(--text-main)] text-center mb-10 pb-8 border-b border-[var(--border-soft)]">${title}</h2>
+            <div class="space-y-6 px-4">
+                ${points.map(p => `<p class="text-lg text-[var(--text-main)] flex items-start gap-4 font-ui leading-relaxed"><i class="fas fa-check text-[var(--brand-neon)] mt-1.5"></i> ${p}</p>`).join('')}
+            </div>
+        </div>
+    </div>
+`);
+
+const bIdReg = (title, desc) => step(TYPES.ID, title, `
+    <div class="max-w-md mx-auto space-y-8 animate-in fade-in py-20">
+        <div class="glass-card text-center">
+            <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center mb-6 border border-[var(--brand-neon)]/30" style="background: radial-gradient(circle, rgba(6,214,244,0.1), transparent);"><i class="fas fa-fingerprint text-3xl text-[var(--brand-neon)]"></i></div>
+            <h2 class="font-display text-3xl font-bold text-[var(--text-main)] mb-4">${title}</h2>
+            <p class="text-[var(--text-muted)] mb-8 font-ui">${desc}</p>
+            <input type="text" id="username-input" placeholder="Consultant ID..." class="w-full bg-[var(--bg-base)] border border-[var(--border-neon)] text-white rounded-lg px-4 py-3 mb-6 text-center font-ui text-lg focus:outline-none focus:border-[var(--brand-neon)] focus:shadow-[0_0_15px_rgba(6,214,244,0.2)] transition-all">
+            <button onclick="saveName()" class="w-full btn-neon py-3 rounded-xl">Access Database</button>
+        </div>
+    </div>
+`);
+
+const bShift = (title, desc) => step(TYPES.CUSTOM, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in py-10">
+        <h1 class="font-display text-5xl md:text-7xl font-black mb-6 uppercase tracking-wider text-white" style="text-shadow: 0 0 40px rgba(251,113,133,0.3);">${title}</h1>
+        <p class="text-2xl opacity-90 font-ui max-w-2xl leading-relaxed text-white/80">${desc}</p>
+        <div class="mt-12 text-sm font-hud opacity-40 text-white animate-pulse tracking-widest">System running... Press NEXT</div>
+    </div>
+`, "immersive-shift");
+
+const bVocabMatchList = (title, pairs, fQ, fS) => step(TYPES.VOCAB, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-[0.25em] mb-4 bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-book mr-2"></i> Clinical Vocabulary</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-10 text-center">${title}</h2>
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div class="space-y-4">
+                <p class="font-bold text-sm text-[var(--text-muted)] uppercase tracking-wider mb-2 font-hud text-center">Terminology</p>
+                ${pairs.map((p,i)=>`<div class="glass-card p-4 font-bold text-xl text-[var(--brand-neon)] font-ui text-center cursor-pointer hover:border-[var(--brand-neon)] transition-all" onclick="selectVocabL(this,${i})">${p.w}</div>`).join('')}
+            </div>
+            <div class="space-y-4">
+                <p class="font-bold text-sm text-[var(--text-muted)] uppercase tracking-wider mb-2 font-hud text-center">Definitions</p>
+                ${shuffleArray(pairs.map((p,i)=>({d:p.d,id:i}))).map(p=>`<div class="glass-card p-4 text-lg text-[var(--text-main)] font-ui cursor-pointer hover:border-[var(--brand-neon)] transition-all" onclick="selectVocabR(this,${p.id})">${p.d}</div>`).join('')}
+            </div>
+        </div>
+        ${followUpHtml(fQ, fS)}
+    </div>
+`);
+
+const bTrivia = (title, q, options, correctIdx, followup, starter) => step(TYPES.WARMUP, title, `
+    <div class="max-w-3xl mx-auto flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in py-10">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest bg-[var(--brand-neon)]/10 border border-[var(--brand-neon)]/20 px-4 py-1.5 rounded-full font-hud"><i class="fas fa-lightbulb mr-2"></i> Assessment</p>
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-[var(--text-main)] leading-relaxed">${q}</h2>
+        <div class="w-full space-y-4 mt-8 mb-8">
+            ${options.map((opt,i)=>`<button onclick="checkTrivia(this,${i===correctIdx})" class="w-full glass-card hover:border-[var(--brand-neon)] text-[var(--text-main)] p-5 shadow-sm transition-all hover:translate-y-[-2px] text-xl font-ui font-medium text-left flex items-center justify-between group"><span>${opt}</span><i class="fas fa-circle-check text-[var(--border-soft)] group-hover:text-[var(--brand-neon)]"></i></button>`).join('')}
+        </div>
+        ${followUpHtml(followup, starter)}
+    </div>
+`);
+
+const bVideo = (title, instruction, videoId, start, end, followup, starter) => step(TYPES.STORY, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-4 bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-video mr-2"></i> File Access</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-4 text-center">${title}</h2>
+        <p class="text-[var(--text-muted)] text-lg mb-8 text-center font-ui">${instruction}</p>
+        <div class="w-full aspect-video rounded-2xl overflow-hidden shadow-2xl border-2 border-[var(--border-neon)] mb-10" style="box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(6,214,244,0.05);">
+            <iframe src="https://www.youtube.com/embed/${videoId}?start=${start}&end=${end}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+        </div>
+        ${followUpHtml(followup, starter)}
+    </div>
+`);
+
+const bKanban = (title, instruction, catA, catB, items, followup, starter) => {
+    let shuffled = shuffleArray([...items]);
+    return step(TYPES.MATCH, title, `
+        <div class="max-w-5xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in">
+            <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-4 bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-layer-group mr-2"></i> Timeline Sorting</p>
+            <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-4 text-center">${title}</h2>
+            <p class="font-ui text-lg text-[var(--text-muted)] mb-8 text-center">${instruction}</p>
+            <div class="w-full max-w-4xl mb-8 glass-card text-center">
+                <div class="flex flex-wrap gap-3 justify-center min-h-[50px]" id="kb-bank">
+                    ${shuffled.map(i=>`<div class="bg-[var(--bg-panel)] px-5 py-3 rounded-lg border border-[var(--border-soft)] cursor-grab font-ui font-semibold text-white hover:text-[var(--brand-neon)] hover:border-[var(--brand-neon)] transition-all hover:-translate-y-1 shadow-sm" draggable="true" ondragstart="kbDrag(event)" data-cat="${i.cat}">${i.text}</div>`).join('')}
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl mb-8">
+                <div class="glass-card overflow-hidden flex flex-col h-[300px] p-0">
+                    <div class="bg-[var(--bg-panel)] py-4 text-center border-b border-[var(--border-neon)] font-bold text-[var(--text-main)] font-hud uppercase tracking-wider text-sm">${catA}</div>
+                    <div class="flex-grow p-4 flex flex-col gap-2 overflow-y-auto kb-zone" ondrop="kbDrop(event,'A')" ondragover="kbAllowDrop(event)" data-target="A"></div>
+                </div>
+                <div class="glass-card overflow-hidden flex flex-col h-[300px] p-0">
+                    <div class="bg-[var(--bg-panel)] py-4 text-center border-b border-[var(--accent-terra)]/30 font-bold text-[var(--accent-terra)] font-hud uppercase tracking-wider text-sm">${catB}</div>
+                    <div class="flex-grow p-4 flex flex-col gap-2 overflow-y-auto kb-zone" ondrop="kbDrop(event,'B')" ondragover="kbAllowDrop(event)" data-target="B"></div>
+                </div>
+            </div>
+            ${followUpHtml(followup, starter)}
+        </div>
+    `);
+};
+
+const bEasyReader = (title, text, followup, starter) => step(TYPES.READER, title, `
+    <div class="max-w-3xl mx-auto flex flex-col items-center py-10 animate-in fade-in justify-center">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-4 bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-file-alt mr-2"></i> Clinical Notes</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-8 text-center">${title}</h2>
+        <div class="w-full glass-card p-12 relative mb-8">
+            <i class="fas fa-quote-left absolute top-6 left-6 text-4xl text-[var(--brand-neon)] opacity-10"></i>
+            <p class="text-2xl text-[var(--text-main)] leading-relaxed font-display text-center relative z-10">${text}</p>
+        </div>
+        ${followUpHtml(followup, starter)}
+    </div>
+`);
+
+const bLever = (title, conceptA, textA, conceptB, textB, rule, followup, starter) => step(TYPES.GRAMMAR, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center text-center space-y-10 animate-in fade-in py-10">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-balance-scale mr-2"></i> Logic Switch</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)]">${title}</h2>
+        <div class="w-full max-w-2xl glass-card p-10">
+            <div class="flex justify-center items-center gap-8 mb-10">
+                <span class="font-ui font-bold text-2xl transition-colors duration-300 text-[var(--brand-neon)]" id="lblA">${conceptA}</span>
+                <div class="tuner-track" onclick="toggleLever(this, '${esc(textA)}', '${esc(textB)}')"><div class="tuner-knob"></div></div>
+                <span class="font-ui font-bold text-2xl text-[var(--text-muted)] transition-colors duration-300" id="lblB">${conceptB}</span>
+            </div>
+            <div id="leverText" class="bg-[var(--bg-base)]/60 p-8 rounded-xl text-2xl min-h-[140px] font-display leading-relaxed text-[var(--text-main)] border border-[var(--border-soft)] flex items-center justify-center transition-opacity duration-300">
+                ${textA.replace(/\\n/g, '<br>')}
+            </div>
+        </div>
+        <p class="font-bold text-[var(--brand-neon)] tracking-wide uppercase text-sm bg-[var(--bg-card-solid)] border border-[var(--brand-neon)]/40 py-3 px-6 rounded-full shadow-sm">${rule}</p>
+        <div class="w-full mt-4">${followUpHtml(followup, starter)}</div>
+    </div>
+`);
+
+const bGrammarCards = (title, badHeader, badText, goodHeader, goodText, rule, followup, starter) => step(TYPES.GRAMMAR, title, `
+    <div class="max-w-5xl mx-auto space-y-8 animate-in fade-in py-10 text-center">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest bg-[var(--brand-neon)]/10 inline-block px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-clock mr-2"></i> Timeline Theory</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-10">${title}</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div class="glass-card p-10 text-left border-t-2 border-[var(--text-muted)]">
+                <h3 class="font-bold text-xl mb-4 text-[var(--text-muted)] font-hud uppercase tracking-wider text-sm">${badHeader}</h3>
+                <p class="text-xl text-[var(--text-main)] leading-loose font-display">${badText.replace(/\\n/g, '<br>')}</p>
+            </div>
+            <div class="glass-card p-10 text-left border-t-2 border-[var(--brand-neon)]">
+                <h3 class="font-bold text-xl mb-4 text-[var(--brand-neon)] font-hud uppercase tracking-wider text-sm">${goodHeader}</h3>
+                <p class="text-xl text-[var(--text-main)] leading-loose font-display">${goodText.replace(/\\n/g, '<br>')}</p>
+            </div>
+        </div>
+        <p class="font-bold text-lg bg-[var(--bg-card-solid)] text-[var(--text-main)] py-3 px-8 rounded-full inline-block border border-[var(--border-neon)] mb-8">${rule}</p>
+        ${followUpHtml(followup, starter)}
+    </div>
+`);
+
+const bDecoder = (id, title, blocks, correct, followup, starter) => {
+    const shuffled = shuffleArray([...blocks]);
+    return step(TYPES.BUILDER, title, `
+        <div class="max-w-4xl mx-auto flex flex-col items-center py-10 animate-in fade-in" id="dec-${id}" data-correct="${esc(correct)}">
+            <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-4 bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-puzzle-piece mr-2"></i> Syntax Protocol</p>
+            <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-4 text-center">${title}</h2>
+            <p class="text-[var(--text-muted)] mb-10 font-ui text-center">Click words in the correct order to build the sentence.</p>
+            
+            <div class="w-full glass-card p-8 text-center mb-8">
+                <div class="dec-slot-zone mb-8" id="dec-drop-${id}">
+                    <span class="text-[var(--text-muted)] text-sm font-hud tracking-wider opacity-40">BUILD YOUR SENTENCE HERE</span>
+                </div>
+                <div class="dec-bank" id="dec-bank-${id}">
+                    ${shuffled.map((b,i) => `<div class="dec-chip" onclick="decMove(this, '${id}')" data-word="${b}" id="dc-${id}-${i}">${b}</div>`).join('')}
+                </div>
+                <div class="flex gap-4 justify-center mt-6">
+                    <button onclick="decReset('${id}')" class="text-sm font-bold text-[var(--text-muted)] hover:text-white uppercase tracking-wider font-ui transition-colors px-4 py-2 rounded-lg hover:bg-[var(--bg-panel)]"><i class="fas fa-undo mr-2"></i>Reset</button>
+                    <button onclick="decCheck('${id}')" class="btn-neon px-8 py-2 text-sm rounded-lg"><i class="fas fa-check mr-2"></i>Verify Syntax</button>
+                </div>
+            </div>
+            <div id="dec-fb-${id}" class="hidden w-full">${followUpHtml(followup, starter)}</div>
+        </div>
+    `);
+};
+
+const bRapidFire = (title, q, time, instruction) => step(TYPES.DRILL, title, `
+    <div class="max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8 animate-in fade-in py-10 relative">
+        <h2 class="font-display text-4xl font-bold text-[var(--accent-terra)]"><i class="fas fa-stopwatch animate-pulse mr-2 text-5xl mb-4 block"></i> ${title}</h2>
+        <p class="text-3xl font-bold text-[var(--text-main)] font-ui leading-tight">${q}</p>
+        <p class="text-[var(--text-muted)] text-lg">${instruction}</p>
+        <div class="relative">
+            <div class="text-9xl font-black text-[var(--text-main)] font-hud my-8" id="timer-display" style="text-shadow: 0 0 30px rgba(251,113,133,0.2);">${time}</div>
+            <div id="timer-ring" class="absolute inset-[-20px] border-4 border-[var(--border-soft)] rounded-full transition-colors duration-500"></div>
+        </div>
+        <button onclick="startTimer(${time})" class="btn-terra px-12 py-4 text-xl rounded-xl" style="background-color: var(--accent-terra); color: black;">Start Timer</button>
+    </div>
+`);
+
+const bQRoulette = (title, instruction, questions, followup, starter) => step(TYPES.SPEAKING, title, `
+    <div class="max-w-3xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-4 bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-random mr-2"></i> Consultant Inquiry</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-4 text-center">${title}</h2>
+        <p class="text-[var(--text-muted)] text-lg mb-12 text-center font-ui">${instruction}</p>
+        
+        <div class="roulette-ring" data-qs="${esc(JSON.stringify(questions))}">
+            <div class="roulette-icon"><i class="fas fa-bolt"></i></div>
+            <div id="roulette-display" class="roulette-text">Click Spin to Generate Question</div>
+        </div>
+        <button onclick="spinQRoulette(this)" class="mt-10 btn-neon px-12 py-4 text-lg mb-8 rounded-xl"><i class="fas fa-sync-alt mr-2"></i> Spin Algorithm</button>
+        
+        <div id="roulette-followup" class="hidden w-full">${followUpHtml(followup, starter)}</div>
+    </div>
+`);
+
+const bBugFixer = (title, instruction, text, followup, starter) => {
+    // Split text into words, marking the bug
+    const words = text.split(' ');
+    const bugWords = [];
+    // Find "is living" → should be "has been living"
+    words.forEach((w,i) => {
+        if(w.toLowerCase() === 'is' && words[i+1] && words[i+1].toLowerCase() === 'living') {
+            bugWords.push(i); // "is" is the bug
+        }
+    });
+    
+    const wordSpans = words.map((w,i) => {
+        if(bugWords.includes(i)) {
+            return `<span class="bugfix-word clickable" onclick="fixBug(this, 'has been')" data-original="${w}">${w}</span>`;
+        }
+        return `<span class="bugfix-word">${w}</span>`;
+    }).join(' ');
+    
+    return step(TYPES.DRILL, title, `
+        <div class="max-w-4xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+            <p class="text-[10px] font-bold text-[var(--accent-terra)] uppercase tracking-widest mb-4 bg-[var(--accent-terra)]/10 px-4 py-1.5 rounded-full font-hud border border-[var(--accent-terra)]/20"><i class="fas fa-bug mr-2"></i> System Error</p>
+            <h2 class="text-4xl font-bold text-[var(--text-main)] mb-6 text-center font-display">${title}</h2>
+            <p class="text-[var(--text-muted)] text-lg mb-10 text-center font-ui">${instruction}</p>
+            
+            <div class="w-full glass-card p-12 text-center mb-10 cursor-default" style="border-color: rgba(251,113,133,0.15);">
+                <p class="text-2xl text-[var(--text-main)] leading-relaxed font-display">${wordSpans}</p>
+            </div>
+            <div class="w-full">${followUpHtml(followup, starter)}</div>
+        </div>
+    `);
+};
+
+const bLieDetector = (title, s1, s2, followup, starter) => step(TYPES.DRILL, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+        <p class="text-[10px] font-bold text-[var(--brand-neon)] uppercase tracking-widest mb-4 bg-[var(--brand-neon)]/10 px-4 py-1.5 rounded-full border border-[var(--brand-neon)]/20 font-hud"><i class="fas fa-fingerprint mr-2"></i> Fact Check</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-10 text-center">${title}</h2>
+        <div class="w-full space-y-6 mb-10">
+            <div class="glass-card p-6 flex flex-col sm:flex-row items-center justify-between gap-6 transition-all duration-300">
+                <p class="text-xl font-medium font-ui text-[var(--text-main)] flex-1">" ${s1.text} "</p>
+                <div class="flex gap-2">
+                    <button onclick="checkLie(this, ${s1.isTrue}, true)" class="px-6 py-2 bg-[var(--bg-panel)] hover:bg-[var(--brand-neon)] hover:text-black text-white rounded-lg font-bold transition-all border border-[var(--border-soft)]">TRUE</button>
+                    <button onclick="checkLie(this, ${s1.isTrue}, false)" class="px-6 py-2 bg-[var(--bg-panel)] hover:bg-[var(--accent-terra)] hover:text-black text-white rounded-lg font-bold transition-all border border-[var(--border-soft)]">FALSE</button>
+                </div>
+            </div>
+            <div class="glass-card p-6 flex flex-col sm:flex-row items-center justify-between gap-6 transition-all duration-300">
+                <p class="text-xl font-medium font-ui text-[var(--text-main)] flex-1">" ${s2.text} "</p>
+                <div class="flex gap-2">
+                    <button onclick="checkLie(this, ${s2.isTrue}, true)" class="px-6 py-2 bg-[var(--bg-panel)] hover:bg-[var(--brand-neon)] hover:text-black text-white rounded-lg font-bold transition-all border border-[var(--border-soft)]">TRUE</button>
+                    <button onclick="checkLie(this, ${s2.isTrue}, false)" class="px-6 py-2 bg-[var(--bg-panel)] hover:bg-[var(--accent-terra)] hover:text-black text-white rounded-lg font-bold transition-all border border-[var(--border-soft)]">FALSE</button>
+                </div>
+            </div>
+        </div>
+        ${followUpHtml(followup, starter)}
+    </div>
+`);
+
+const bRoleplay = (title, reporter, prompt, action) => step(TYPES.SPEAKING, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in py-10 relative">
+        <div class="w-32 h-32 rounded-full flex items-center justify-center mb-8 border border-[var(--brand-neon)]" style="background: radial-gradient(circle, rgba(6,214,244,0.1), var(--bg-base)); box-shadow: 0 0 50px rgba(6,214,244,0.2);"><i class="fas fa-phone-volume text-5xl text-[var(--brand-neon)] animate-pulse"></i></div>
+        <p class="text-[10px] font-bold text-black uppercase tracking-widest mb-4 bg-[var(--brand-neon)] px-5 py-2 rounded-full font-hud">Secure Line: ${reporter}</p>
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-[var(--text-main)] leading-tight mb-8">"${prompt}"</h2>
+        <div class="glass-card border-l-4 border-[var(--brand-neon)] p-8 w-full max-w-2xl text-left" style="border-radius:0 20px 20px 0;">
+            <p class="font-bold text-[var(--text-muted)] font-hud text-xs mb-2 uppercase tracking-wider">Your Action:</p>
+            <p class="text-white font-mono text-lg">${action}</p>
+        </div>
+    </div>
+`);
+
+const bCrossroads = (id, title, dilemma, opt1, opt2, followup, starter) => step(TYPES.CUSTOM, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center py-10 animate-in fade-in min-h-[60vh] justify-center">
+        <h2 class="text-5xl font-black mb-10 font-display text-center text-white tracking-wider" style="text-shadow: 0 0 40px rgba(251,113,133,0.2);">${title}</h2>
+        <p class="text-3xl font-medium mb-12 text-center max-w-3xl leading-relaxed text-white/90">${dilemma}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full" id="cr-btns-${id}">
+            <button class="glass-card text-white p-8 hover:border-[var(--brand-neon)] transition-all hover:-translate-y-2 text-xl font-bold cursor-pointer text-center" onclick="this.classList.add('ring-4','ring-[var(--brand-neon)]'); document.getElementById('cr-btns-${id}').classList.add('opacity-50','pointer-events-none'); document.getElementById('cr-fb-${id}').classList.remove('hidden');">${opt1}</button>
+            <button class="glass-card text-white p-8 hover:border-[var(--accent-terra)] transition-all hover:-translate-y-2 text-xl font-bold cursor-pointer text-center" onclick="this.classList.add('ring-4','ring-[var(--accent-terra)]'); document.getElementById('cr-btns-${id}').classList.add('opacity-50','pointer-events-none'); document.getElementById('cr-fb-${id}').classList.remove('hidden');">${opt2}</button>
+        </div>
+        <div id="cr-fb-${id}" class="hidden w-full mt-12 animate-in fade-in">${followUpHtml(followup, starter)}</div>
+    </div>
+`, "immersive-shift");
+
+const bHotTake = (title, q, opt1, opt2, followup, starter) => step(TYPES.SPEAKING, title, `
+    <div class="max-w-4xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+        <p class="text-[10px] font-bold text-[var(--accent-terra)] uppercase tracking-widest mb-4 bg-[var(--accent-terra)]/10 px-4 py-1.5 rounded-full font-hud border border-[var(--accent-terra)]/20"><i class="fas fa-fire mr-2"></i> Hot Take</p>
+        <h2 class="font-display text-4xl font-bold text-[var(--text-main)] mb-10 text-center">${title}</h2>
+        <p class="text-3xl font-bold mb-10 text-[var(--text-main)] leading-tight text-center font-ui">${q}</p>
+        ${opt1 ? `
+        <div class="flex flex-col sm:flex-row justify-center gap-6 mb-12 w-full">
+            <span class="glass-card px-8 py-5 font-medium text-lg flex-1 text-center font-ui text-white">${opt1}</span>
+            <span class="glass-card px-8 py-5 font-medium text-lg flex-1 text-center font-ui text-white">${opt2}</span>
+        </div>` : ''}
+        <div class="w-full">${followUpHtml(followup, starter)}</div>
+    </div>
+`);
+
+const bHomework = (title, desc, appName) => step(TYPES.WRAP, title, `
+    <div class="max-w-lg mx-auto flex flex-col items-center justify-center min-h-[50vh] text-center animate-in fade-in py-10">
+        <div class="w-24 h-24 rounded-2xl flex items-center justify-center mb-8 border border-[var(--brand-neon)]/40" style="background: radial-gradient(circle, rgba(6,214,244,0.1), var(--bg-base)); box-shadow: 0 0 30px rgba(6,214,244,0.15);"><i class="fas fa-mobile-alt text-4xl text-[var(--brand-neon)]"></i></div>
+        <h2 class="font-display text-3xl font-bold text-[var(--text-main)] mb-6">${title}</h2>
+        <p class="text-xl font-medium leading-relaxed text-[var(--text-muted)] mb-10 font-ui">${desc}</p>
+        <div class="bg-[var(--brand-neon)] text-black py-4 px-8 rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(6,214,244,0.4)] hover:brightness-110 transition cursor-pointer flex items-center gap-3">
+            <i class="fas fa-cloud-upload-alt"></i> Access ${appName}
+        </div>
+    </div>
+`);
+
+const bWrap = () => step(TYPES.WRAP, "Report Approved", `
+    <div class="text-center max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[70vh] animate-in fade-in">
+        <div class="w-32 h-32 rounded-full mx-auto flex items-center justify-center text-6xl text-black mb-10" style="background: linear-gradient(135deg, var(--brand-neon), var(--brand-deep)); box-shadow: 0 0 60px var(--brand-glow);">
+            <i class="fas fa-check-double"></i>
+        </div>
+        <h1 class="font-display text-5xl md:text-6xl font-black text-[var(--text-main)] mb-6" style="text-shadow: 0 0 30px rgba(6,214,244,0.2);">ANALYSIS APPROVED</h1>
+        <p class="text-xl text-[var(--text-muted)] mb-12 font-ui leading-relaxed max-w-lg mx-auto">The club directors loved your report. Your mastery of Narrative Tenses secured the multi-million dollar contract.</p>
+        <button onclick="goHome()" class="btn-neon bg-[var(--brand-neon)] text-black px-12 py-4 text-base font-bold rounded-full hover:brightness-110">Close Database</button>
+    </div>
+`);
+
+// ============================
+// === LESSON DATA ===
+// ============================
+
+const lessonData = [
+    /* 01 */ bGuide("The Optimization Protocol", [
+        "Role: Elite Performance Consultant.", 
+        "Subject: E. Haaland (Manchester City Striker).",
+        "Grammar Focus: Present Perfect Continuous vs Past Simple (For vs Since).",
+        "Mission: Determine if his success is pure logic or destiny."
+    ]),
+    /* 02 */ bIdReg("Database Login", "Enter your Consultant ID to access the psychological profile."),
+    /* 03 */ bShift("SYSTEM OVERRIDE. 09:00 AM.", "Initiating psychological analysis. Subject: E. Haaland. Retrieving childhood files."),
+    /* 04 */ bVocabMatchList("Clinical Vocabulary", [
+        {w: "Optimize", d: "To make something as perfect and effective as possible."},
+        {w: "Beneficial", d: "Something that is helpful or good for you."},
+        {w: "Fate", d: "Destiny; things that are meant to happen naturally."}
+    ], "Do you believe some people are born to be famous?", "I believe that..."),
+    /* 05 */ bTrivia("Psych Profile Warm-up", "In your expert opinion, what is the most important trait for a top athlete?", [
+        "A strict daily routine",
+        "Raw natural talent",
+        "A supportive family"
+    ], 0, "Why did you choose that option?", "I chose this because..."),
+    /* 06 */ bVideo("File #1: The Routine (Part 1)", "Watch from the beginning to 2:20. Pay attention to how he thinks and why he learned to cook.", "Cu3GCm73cw8", 0, 140, "At what age did he leave home to live in Molde?", "He left home when he was..."),
+    /* 07 */ bKanban("Sorting Life Events", "Classify the events into the correct timeline.", "Past Events (Finished)", "Ongoing Realities (Now)", [
+        {text: "Left home at 16", cat: "A"}, 
+        {text: "Living alone in Norway", cat: "B"}, 
+        {text: "Father bought him food", cat: "A"}, 
+        {text: "Cooking his own meals", cat: "B"}
+    ], "Which of these events forced him to grow up fast?", "I think... forced him to..."),
+    /* 08 */ bEasyReader("Subject Notes", "He was thrown into it. He left his family at 16. Since then, he has been taking care of himself to optimize his career. It forced him to build a logical routine.", "Do you think it was easy for a 16-year-old?", "No, because at 16 you usually..."),
+    /* 09 */ bShift("ANOMALY DETECTED", "His girlfriend Isabelle enters the frame. The analysis shifts from pure 'Logic' to something unpredictable: Fate."),
+    /* 10 */ bVideo("File #2: The Twist (Part 2)", "Watch from 3:10 to 5:00. Listen carefully to how they met and what she thinks about it.", "Cu3GCm73cw8", 190, 300, "What does she think about their relationship?", "She thinks it is..."),
+    /* 11 */ bGrammarCards("The Timeline Tracker", "Past Simple (Finished)", "Used for completed actions in the past.\\n\\\"He left home at 16.\\\"\\n\\\"They met years ago.\\\"", "Present Perfect Continuous (Ongoing)", "Started in the past and is still happening now.\\n\\\"He has been living alone.\\\"\\n\\\"They have been dating.\\\"", "Past = Finished. Present Perfect Cont = Still Happening!", "Tell me one thing you did yesterday, and one thing you have been doing recently.", "Yesterday I... and lately I have been..."),
+    /* 12 */ bLever("Duration Protocol", "SINCE", "Use for a STARTING POINT in time.\\n\\\"Since 2016\\\"\\n\\\"Since he was 16\\\"\\n\\\"Since yesterday\\\"", "FOR", "Use for a PERIOD of time (Duration).\\n\\\"For 5 years\\\"\\n\\\"For a long time\\\"\\n\\\"For 3 months\\\"", "Since = Point in Time. For = Duration.", "Give me an example about yourself using FOR.", "I have been studying English for..."),
+    /* 13 */ bTrivia("System Check", "E. Haaland has been cooking his own food _______ he was 16 years old.", [
+        "since",
+        "for",
+        "at"
+    ], 0, "How long have you been living in your current city?", "I have been living here since... / for..."),
+    /* 14 */ bDecoder("dec1", "Syntax Builder (Past)", ["left", "home", "He", "ago.", "years"], "He left home years ago.", "When did you leave your parents' house? (Or when will you?)", "I left / I will leave..."),
+    /* 15 */ bDecoder("dec2", "Syntax Builder (Ongoing)", ["been", "He", "living", "has", "alone", "since 16."], "He has been living alone since 16.", "What is something you have been doing since you were a child?", "I have been... since I was a child."),
+    /* 16 */ bRapidFire("Stress Test", "Name 3 things you have been doing SINCE you woke up.", 15, "Speak out loud before the timer runs out!"),
+    /* 17 */ bQRoulette("Consultant Interview", "Spin the wheel to get an interview question. Answer using Present Perfect Continuous.", [
+        "How long have you been studying English?",
+        "How long have you been living in your house?",
+        "How long have you known your best friend?",
+        "How long have you been using this phone?"
+    ], "Ask the Director (your teacher) one of these questions!", "Excuse me, how long..."),
+    /* 18 */ bBugFixer("Corrupted Transcript", "The AI transcriber made a mistake. Click the wrong word to fix it!", "Subject is highly independent. He is living alone since he was 16.", "How do you fix this bug?", "He has been..."),
+    /* 19 */ bEasyReader("The Fate Theory", "Isabelle says their relationship is 'fate'. They grew up in the same town and she knew his friends. Haaland thinks it is just logical.", "Who do you agree with?", "I agree with... because..."),
+    /* 20 */ bLieDetector("Data Verification", 
+        {text: "He has been playing for his hometown club since last year.", isTrue: false}, 
+        {text: "He left home when he was 16.", isTrue: true},
+        "Tell me one True fact and one False fact about yourself.", "Fact 1 is... Fact 2 is..."
+    ),
+    /* 21 */ bRoleplay("Boardroom Pitch", "Club Director", "Consultant, we need an update. How long has he been taking care of his own diet?", "Simulate a phone call. Answer using Present Perfect Continuous and For/Since."),
+    /* 22 */ bCrossroads("cr1", "The Final Verdict", "What is the true secret to his elite performance?", "Pure, strict logic and routine.", "Fate, destiny, and human connection.", "Why did you choose that path?", "I chose this because..."),
+    /* 23 */ bHotTake("Defend Your Verdict", "Explain your reasoning to the board.", "Routines build champions.", "You need love and luck to be happy.", "Defend your choice out loud.", "My analysis shows that..."),
+    /* 24 */ bHotTake("Philosophical Debate", "Do you believe in 'Fate' or do you believe we create our own luck through logic and hard work?", null, null, "What is your opinion?", "I strongly believe that..."),
+    /* 25 */ bWrap()
+];
+
+// ============================
+// === RUNTIME ===
+// ============================
+
+function toggleElementClass(id, action, className) {
+    const el = document.getElementById(id);
+    if (el) { if(action==='add') el.classList.add(className); else if(action==='remove') el.classList.remove(className); }
+}
+
+function startMission() {
+    toggleElementClass('dashboard','add','hidden'); toggleElementClass('dashboard','remove','flex');
+    toggleElementClass('hud-top','remove','hidden'); toggleElementClass('hud-top','add','flex');
+    toggleElementClass('mission-arena','remove','hidden'); toggleElementClass('mission-arena','add','flex');
+    toggleElementClass('nav-console','remove','hidden'); toggleElementClass('nav-console','add','flex');
+    buildLessonNavigator(); renderStep();
+}
+
+function goHome() {
+    toggleElementClass('dashboard','remove','hidden'); toggleElementClass('dashboard','add','flex');
+    toggleElementClass('hud-top','add','hidden'); toggleElementClass('hud-top','remove','flex');
+    toggleElementClass('mission-arena','add','hidden'); toggleElementClass('mission-arena','remove','flex');
+    toggleElementClass('nav-console','add','hidden'); toggleElementClass('nav-console','remove','flex');
+    state.current=0; updateHUD();
+    document.body.className="flex flex-col h-screen overflow-hidden text-base";
+    ['lesson-navigator','teacher-hud','whiteboard'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+}
+
+function renderStep() {
+    if(!lessonData||!lessonData[state.current]) return;
+    const step = lessonData[state.current];
+    const sCount = document.getElementById('console-counter');
+    if(sCount) sCount.innerText = `SLIDE ${String(state.current+1).padStart(2,'0')}/${lessonData.length}`;
+    const content = document.getElementById('mission-content');
+    if(content) {
+        content.style.opacity = '0';
+        setTimeout(() => {
+            content.innerHTML = `<div class="w-full max-w-7xl mx-auto">${step.html}</div>`;
+            content.style.opacity = '1';
+            content.scrollTop = 0;
+        }, 150);
+    }
+    updateHUD();
+    document.body.className = "flex flex-col h-screen overflow-hidden text-base " + (step.bgClass||"");
+    const navList = document.getElementById('nav-steps-list');
+    if(navList) {
+        Array.from(navList.children).forEach((btn,i) => {
+            if(i===state.current) { btn.classList.add('bg-[var(--brand-neon)]/10','text-[var(--brand-neon)]','border-l-4','border-[var(--brand-neon)]'); btn.classList.remove('text-[var(--text-muted)]'); }
+            else { btn.classList.remove('bg-[var(--brand-neon)]/10','text-[var(--brand-neon)]','border-l-4','border-[var(--brand-neon)]'); btn.classList.add('text-[var(--text-muted)]'); }
+        });
+    }
+}
+
+function nextStep() { if(state.current < lessonData.length-1) { state.current++; renderStep(); } else { goHome(); } }
+function prevStep() { if(state.current > 0) { state.current--; renderStep(); } }
+
+function toggleLessonNavigator() { document.getElementById('lesson-navigator').classList.toggle('active'); ['teacher-hud','whiteboard'].forEach(id => document.getElementById(id)?.classList.remove('active')); }
+function toggleTeacherHUD() { document.getElementById('teacher-hud').classList.toggle('active'); ['lesson-navigator','whiteboard'].forEach(id => document.getElementById(id)?.classList.remove('active')); }
+function toggleWhiteboard() { document.getElementById('whiteboard').classList.toggle('active'); ['lesson-navigator','teacher-hud'].forEach(id => document.getElementById(id)?.classList.remove('active')); }
+function toggleFullscreen() { if(!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(e=>console.log(e)); } else { if(document.exitFullscreen) document.exitFullscreen(); } }
+
+function saveName() {
+    const input = document.getElementById('username-input');
+    if(input && input.value.trim()!=="") { userName = input.value.trim(); }
+    nextStep();
+}
+
+// ============================
+// === MINIGAMES ===
+// ============================
+
+// Vocab Match
+let activeVocabL = null;
+function selectVocabL(el, id) {
+    if(el.style.pointerEvents==='none') return;
+    document.querySelectorAll('[onclick^="selectVocabL"]').forEach(n => { if(n.style.pointerEvents!=='none') n.classList.remove('ring-2','ring-[var(--brand-neon)]'); });
+    el.classList.add('ring-2','ring-[var(--brand-neon)]');
+    activeVocabL = { el, id };
+}
+function selectVocabR(el, id) {
+    if(!activeVocabL) return;
+    if(el.style.pointerEvents==='none') return;
+    if(activeVocabL.id === id) {
+        el.style.background='var(--brand-neon)'; el.style.color='#000'; el.style.borderColor='var(--brand-neon)'; el.style.pointerEvents='none';
+        activeVocabL.el.style.background='var(--brand-neon)'; activeVocabL.el.style.color='#000'; activeVocabL.el.style.borderColor='var(--brand-neon)'; activeVocabL.el.style.pointerEvents='none';
+        activeVocabL.el.classList.remove('ring-2');
+        activeVocabL = null;
+        state.xp += 5; updateHUD();
+        showToast("Terminology Linked!");
+        confetti();
+    } else {
+        el.classList.add('animate-shake'); el.style.borderColor='var(--accent-terra)';
+        activeVocabL.el.classList.add('animate-shake'); activeVocabL.el.style.borderColor='var(--accent-terra)';
+        state.hp -= 10; updateHUD();
+        setTimeout(() => {
+            el.classList.remove('animate-shake'); el.style.borderColor='';
+            activeVocabL.el.classList.remove('animate-shake'); activeVocabL.el.style.borderColor='';
+            activeVocabL.el.classList.remove('ring-2','ring-[var(--brand-neon)]');
+            activeVocabL = null;
+        }, 500);
+    }
+}
+
+// Trivia
+function checkTrivia(btn, isCorrect) {
+    const container = btn.parentElement;
+    Array.from(container.children).forEach(b => b.onclick = null);
+    if(isCorrect) {
+        btn.style.background='var(--brand-neon)'; btn.style.color='#000'; btn.style.borderColor='var(--brand-neon)';
+        btn.querySelector('i').style.color='#000';
+        state.xp += 10; updateHUD();
+        showToast("Correct Analysis!");
+        confetti();
+    } else {
+        btn.style.background='var(--accent-terra)'; btn.style.color='#000'; btn.style.borderColor='var(--accent-terra)';
+        btn.querySelector('i').className="fas fa-times-circle"; btn.querySelector('i').style.color='#000';
+        btn.classList.add('animate-shake');
+        state.hp -= 15; updateHUD();
+    }
+}
+
+// Lever
+function toggleLever(btn, textA, textB) {
+    const textEl = document.getElementById('leverText');
+    const lblA = document.getElementById('lblA'); const lblB = document.getElementById('lblB');
+    btn.classList.toggle('active');
+    textEl.style.opacity = 0;
+    setTimeout(() => {
+        if(btn.classList.contains('active')) {
+            lblA.style.color='var(--text-muted)'; lblB.style.color='var(--accent-terra)';
+            textEl.innerHTML = textB.replace(/\\n/g, '<br>');
+        } else {
+            lblA.style.color='var(--brand-neon)'; lblB.style.color='var(--text-muted)';
+            textEl.innerHTML = textA.replace(/\\n/g, '<br>');
+        }
+        textEl.style.opacity = 1;
+    }, 250);
+}
+
+// Kanban
+function kbDrag(e) { e.dataTransfer.setData('text', e.target.innerText); e.dataTransfer.setData('cat', e.target.dataset.cat); e.target.classList.add('opacity-50'); e.target.id = 'dragging-'+Math.random().toString(36).substr(2,9); e.dataTransfer.setData('id', e.target.id); }
+function kbAllowDrop(e) { e.preventDefault(); e.currentTarget.style.background='rgba(6,214,244,0.08)'; }
+function kbDrop(e, targetCat) {
+    e.preventDefault();
+    const zone = e.currentTarget;
+    zone.style.background='';
+    const itemCat = e.dataTransfer.getData('cat');
+    const itemId = e.dataTransfer.getData('id');
+    const el = document.getElementById(itemId);
+    if(!el) return;
+    el.classList.remove('opacity-50');
+    if(itemCat === targetCat) {
+        zone.appendChild(el);
+        el.style.background='var(--brand-neon)'; el.style.color='#000'; el.style.borderColor='var(--brand-neon)';
+        el.draggable = false;
+        state.xp += 5; updateHUD();
+        showToast("Event Categorized!");
+    } else {
+        el.classList.add('animate-shake');
+        el.style.borderColor='var(--accent-terra)';
+        state.hp -= 10; updateHUD();
+        setTimeout(() => { el.classList.remove('animate-shake'); el.style.borderColor=''; }, 500);
+    }
+}
+document.addEventListener('dragend', (e) => { if(e.target.classList.contains('cursor-grab')) e.target.classList.remove('opacity-50'); });
+document.addEventListener('dragleave', (e) => { if(e.target.classList.contains('kb-zone')) e.target.style.background=''; });
+
+// Decoder V2
+function decMove(el, id) {
+    const dropZone = document.getElementById(`dec-drop-${id}`);
+    // Clear placeholder text
+    const placeholder = dropZone.querySelector('span.text-\\[var\\(--text-muted\\)\\]');
+    if(placeholder) placeholder.remove();
+    
+    const chip = document.createElement('div');
+    chip.className = 'dec-placed-chip';
+    chip.innerText = el.innerText;
+    chip.dataset.sourceId = el.id;
+    chip.onclick = function() {
+        this.remove();
+        el.classList.remove('placed');
+        // If zone is empty, add placeholder back
+        if(dropZone.children.length === 0) {
+            dropZone.innerHTML = '<span class="text-[var(--text-muted)] text-sm font-hud tracking-wider opacity-40">BUILD YOUR SENTENCE HERE</span>';
+        }
+        dropZone.classList.remove('has-items');
+    };
+    dropZone.appendChild(chip);
+    dropZone.classList.add('has-items');
+    el.classList.add('placed');
+}
+
+function decReset(id) {
+    document.getElementById(`dec-drop-${id}`).innerHTML = '<span class="text-[var(--text-muted)] text-sm font-hud tracking-wider opacity-40">BUILD YOUR SENTENCE HERE</span>';
+    document.getElementById(`dec-drop-${id}`).classList.remove('has-items');
+    Array.from(document.getElementById(`dec-bank-${id}`).children).forEach(c => c.classList.remove('placed'));
+    document.getElementById(`dec-fb-${id}`).classList.add('hidden');
+    document.getElementById(`dec-${id}`).classList.remove('dec-success');
+}
+
+function decCheck(id) {
+    const dropZone = document.getElementById(`dec-drop-${id}`);
+    const correctStr = document.getElementById(`dec-${id}`).dataset.correct;
+    const currentStr = Array.from(dropZone.querySelectorAll('.dec-placed-chip')).map(c => c.innerText).join(' ');
+    
+    if(currentStr === correctStr) {
+        document.getElementById(`dec-${id}`).classList.add('dec-success');
+        document.getElementById(`dec-fb-${id}`).classList.remove('hidden');
+        document.getElementById(`dec-fb-${id}`).classList.add('animate-in','fade-in');
+        Array.from(dropZone.children).forEach(c => c.onclick = null);
+        state.xp += 10; updateHUD();
+        showToast("Syntax Constructed!");
+        confetti();
+    } else {
+        dropZone.classList.add('animate-shake');
+        dropZone.style.borderColor = 'var(--accent-terra)';
+        state.hp -= 15; updateHUD();
+        showToast("Syntax Error — try again!", "error");
+        setTimeout(() => { dropZone.classList.remove('animate-shake'); dropZone.style.borderColor=''; }, 500);
+    }
+}
+
+// Timer
+let rapidTimerInterval;
+function startTimer(seconds) {
+    clearInterval(rapidTimerInterval);
+    let t = seconds;
+    const display = document.getElementById('timer-display');
+    const ring = document.getElementById('timer-ring');
+    display.innerText = t;
+    display.style.color = 'var(--text-main)';
+    if(ring) ring.style.borderColor = 'var(--border-soft)';
+    
+    rapidTimerInterval = setInterval(() => {
+        t--;
+        display.innerText = t;
+        if(t <= 5) {
+            display.style.color = 'var(--accent-terra)';
+            display.classList.add('animate-pulse');
+            if(ring) { ring.style.borderColor = 'var(--accent-terra)'; ring.style.boxShadow = '0 0 30px var(--accent-glow)'; }
+        }
+        if(t <= 0) {
+            clearInterval(rapidTimerInterval);
+            display.classList.remove('animate-pulse');
+            display.innerText = "TIME!";
+        }
+    }, 1000);
+}
+
+// Q Roulette V2
+function spinQRoulette(btn) {
+    const ring = document.querySelector('.roulette-ring');
+    const questions = JSON.parse(ring.dataset.qs);
+    const display = document.getElementById('roulette-display');
+    
+    btn.disabled = true; btn.style.opacity = '0.5';
+    ring.classList.add('spinning');
+    let spins = 0;
+    
+    const interval = setInterval(() => {
+        display.classList.add('blur');
+        setTimeout(() => {
+            display.innerText = questions[Math.floor(Math.random() * questions.length)];
+            display.classList.remove('blur');
+        }, 60);
+        
+        spins++;
+        if(spins > 18) {
+            clearInterval(interval);
+            ring.classList.remove('spinning');
+            btn.disabled = false; btn.style.opacity = '1';
+            btn.innerHTML = '<i class="fas fa-sync-alt mr-2"></i> Spin Again';
+            display.style.textShadow = '0 0 20px var(--brand-glow)';
+            document.getElementById('roulette-followup').classList.remove('hidden');
+            document.getElementById('roulette-followup').classList.add('animate-in','fade-in');
+            state.xp += 2; updateHUD();
+            confetti();
+        }
+    }, 120);
+}
+
+// Bug Fixer V2
+function fixBug(el, correction) {
+    el.classList.remove('clickable');
+    el.classList.add('fixed');
+    el.innerText = correction;
+    el.onclick = null;
+    state.xp += 10; updateHUD();
+    showToast("Bug Fixed! System Restored.");
+    confetti();
+}
+
+// Lie Detector
+function checkLie(btn, isTrueStatement, playerGuessedTrue) {
+    const container = btn.closest('.glass-card');
+    Array.from(btn.parentElement.children).forEach(b => b.disabled = true);
+    if(isTrueStatement === playerGuessedTrue) {
+        container.style.borderColor = 'var(--brand-neon)';
+        container.style.boxShadow = '0 0 20px rgba(6,214,244,0.1)';
+        btn.style.background='var(--brand-neon)'; btn.style.color='#000';
+        state.xp += 5; updateHUD();
+        showToast("Fact Verified!");
+    } else {
+        container.style.borderColor = 'var(--accent-terra)';
+        container.classList.add('animate-shake');
+        btn.style.background='var(--accent-terra)'; btn.style.color='#000';
+        state.hp -= 10; updateHUD();
+        setTimeout(() => container.classList.remove('animate-shake'), 400);
+    }
+}
+
+// Navigator
+function buildLessonNavigator() {
+    const list = document.getElementById('nav-steps-list'); if(!list) return;
+    list.innerHTML = '';
+    lessonData.forEach((step, i) => {
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left p-3 rounded-lg flex items-center gap-3 transition-all font-ui text-sm ${i===state.current ? 'bg-[var(--brand-neon)]/10 text-[var(--brand-neon)] font-bold border-l-4 border-[var(--brand-neon)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-card-solid)]'}`;
+        btn.innerHTML = `<span class="w-6 opacity-50 font-hud text-[10px]">${String(i+1).padStart(2,'0')}</span><span class="truncate">${step.title}</span>`;
+        btn.onclick = () => { state.current = i; renderStep(); toggleLessonNavigator(); };
+        list.appendChild(btn);
+    });
+}
+
+// Praise
+function triggerPraise(main, sub) {
+    document.getElementById('teacher-hud')?.classList.remove('active');
+    const overlay = document.getElementById('praise-overlay'); const card = document.getElementById('praise-card');
+    document.getElementById('praise-main').innerText = main; document.getElementById('praise-sub').innerText = sub;
+    if(main === 'LOGICAL MIND') {
+        document.getElementById('praise-icon').className = "fas fa-microchip text-6xl text-[var(--brand-neon)] mb-6";
+        document.getElementById('praise-main').style.color = 'var(--brand-neon)';
+        card.style.borderColor = 'var(--brand-neon)';
+        card.style.boxShadow = '0 0 60px rgba(6,214,244,0.2)';
+    } else {
+        document.getElementById('praise-icon').className = "fas fa-heart text-6xl text-[var(--accent-terra)] mb-6";
+        document.getElementById('praise-main').style.color = 'var(--accent-terra)';
+        card.style.borderColor = 'var(--accent-terra)';
+        card.style.boxShadow = '0 0 60px rgba(251,113,133,0.2)';
+    }
+    overlay.classList.remove('opacity-0','pointer-events-none');
+    setTimeout(() => card.classList.replace('scale-50','scale-100'), 50);
+    confetti();
+    setTimeout(() => { card.classList.replace('scale-100','scale-50'); overlay.classList.add('opacity-0','pointer-events-none'); }, 2500);
+}
+
+// Add transition to content
+document.addEventListener('DOMContentLoaded', () => {
+    const mc = document.getElementById('mission-content');
+    if(mc) mc.style.transition = 'opacity 0.2s ease';
+});
+
+window.onload = () => { updateHUD(); buildLessonNavigator(); goHome(); };
+</script>
+</body>
+</html>
